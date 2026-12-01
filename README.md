@@ -1,11 +1,11 @@
 #  UC — Sistemas Automatizados
 
-** Universidade São Judas Tadeu**
+ Universidade São Judas Tadeu
 
 Aluna: Mayara Borges de Carvalho
 RA: 823113068
 
-** Semestre:** 2026.2
+Semestre: 2026.2
 
 ## 📂 Sobre o repositório
 
