@@ -1,0 +1,15 @@
+## 7. Casos de Teste — Temporização TON e Contador CTU
+
+Esta etapa valida o funcionamento do temporizador TON, do contador CTU e da lógica de reset do lote. Os testes verificam o atraso na partida do motor, a interrupção da temporização por condições de segurança, a contagem de peças e o bloqueio do reset durante a operação.
+
+### 7.1. Testes obrigatórios — TON
+
+O temporizador TON foi configurado com um tempo predefinido (PT) de 3 segundos. A saída `MOTOR_DELAY` somente deve ser ativada quando o tempo decorrido (ET) atingir ou ultrapassar esse valor.
+
+| ID | Condição inicial | Estímulo / Evento | START | STOP_OK | EMG_OK | SENSOR_PECA | RESET_LOTE | ET ou CV | Saída esperada | Obtido | Situação |
+|---|---|---|---:|---:|---:|---:|---:|---|---|---|---|
+| T01 | TON inativo; START=0 | START=1 por 2,0 s (< 3,0 s) | 1 | 1 | 1 | 0 | 0 | ET = 2,0 s (< PT) | MOTOR_DELAY = 0 | MOTOR_DELAY = 0 | PASSA |
+| T02 | TON inativo; permissivos=1 | Manter START=1 por 3,0 s | 1 | 1 | 1 | 0 | 0 | ET = 3,0 s (>= PT) | MOTOR_DELAY = 1 | MOTOR_DELAY = 1 | PASSA |
+| T03 | TON contando (ET = 1,5 s) | Acionar STOP_OK=0 durante ET | 1 | 0 | 1 | 0 | 0 | ET reinicia para 0 | MOTOR_DELAY = 0 | MOTOR_DELAY = 0 | PASSA |
+| T04 | MOTOR_DELAY=1 (Q=1) | Acionar emergência EMG_OK=0 | 1 | 1 | 0 | 0 | 0 | ET reinicia para 0 | MOTOR_DELAY = 0 | MOTOR_DELAY = 0 | PASSA |
+| T05 | Falha liberada; START=0 | Restaurar EMG_OK=1 sem START | 0 | 1
