@@ -1,4 +1,4 @@
-# Evidências - TP05 Grafcet e SFC
+# Evidências - Semana 05  Grafcet e SFC
 
 Prints a capturar no diagrams.net para comprovar a entrega desta semana.
 Salvar como `.png` nesta pasta, um arquivo por item.
