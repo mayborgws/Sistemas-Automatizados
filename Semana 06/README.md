@@ -4,7 +4,7 @@
 
 ## 🔗 1. Link da Simulação Executável
 
-* **Programa Ladder (PLC Simulator Online):** [Acessar Simulação no PLC Simulator Online](https://app.plcsimulator.online/lTdeTHANU9ZFeMeqxY8W)
+
 * **Tabela de Testes Auditável (`.csv`):** [`./casos_teste.csv`](./casos_teste.csv)
 
 ---
