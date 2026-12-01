@@ -1,0 +1,19 @@
+## 8. Casos de Teste — Partida, Retenção e Falhas
+
+Os testes abaixo verificam o funcionamento do circuito de comando do motor, considerando a partida por START, a retenção pelo contato auxiliar, as condições de parada e os permissivos de segurança.
+
+Também são avaliados os cenários de emergência, sobrecarga e retomada após a remoção de falhas.
+
+### 8.1. Testes obrigatórios
+
+| ID | Condição inicial | Ação / Evento | EMG_OK | OL_OK | STOP_OK | START | MOTOR esperado | RUN esperado | READY esperado | MOTOR obtido | Situação |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| T01 | M=0; permissivos=1 | Acionar START=1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | PASSA |
+| T02 | M=1; permissivos=1 | Soltar START=0 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 1 | PASSA |
+| T03 | M=1; EMG_OK=1; OL_OK=1 | Acionar parada STOP_OK=0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | PASSA |
+| T04 | M=1; STOP_OK=1; OL_OK=1 | Acionar emergência EMG_OK=0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | PASSA |
+| T05 | M=0; EMG_OK=0 | Pressionar START=1 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | PASSA |
+
+### 8.2. Testes de falha e retomada
+
+| ID | Condição inicial | Ação / Evento | EMG_OK | OL_OK | STOP_OK | START | MOTOR esperado |
