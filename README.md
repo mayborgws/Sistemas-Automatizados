@@ -13,7 +13,8 @@ Este repositório reúne as atividades desenvolvidas durante a Unidade Curricula
 
 ##  Organização das atividades
 
--  TP00 — Resumo dos conteúdos
+-  A3 Semáforo Inteligente - Projeto Integrador A3
+-  Semana 00 — Resumo dos conteúdos
 -  Semana 01 — Fundamentos dos Sistemas Automatizados
 -  Semana 02 — Processos, Sensores e Transdutores
 -  Semana 03 — Sinais Analógicos e Digitais
@@ -24,4 +25,8 @@ Este repositório reúne as atividades desenvolvidas durante a Unidade Curricula
 -  Semana 08 — Sistemas Supervisórios
 -  Semana 09 — Redes Industriais e Comunicação
 -  Semana 10 - Protocolos Industriais: Modbus, OPC UA e MQTT
+-  Semana 11 - Integração, Startup e Manutenção
+
+
+  
 
