@@ -2,8 +2,8 @@
 
 Modelagem de requisitos binários por meio de expressões booleanas, validação com tabelas-verdade e implementação em duas representações equivalentes: **portas lógicas (CircuitVerse)** e **Ladder (PLC Simulator Online)**.
 
-Simulação em Diagrama Ladder (PLC Simulator Online): Acessar Diagrama no PLC Simulator Online
-
+Simulação em Diagrama Ladder (PLC Simulator Online): [Acessar Diagrama no PLC Simulator Online
+](https://app.plcsimulator.online/z2xooSzKiKEqykWJ5J0R)
 > **Convenção:** lógica positiva — `1` representa a condição declarada como presente. Exemplo: `E = 1` significa emergência acionada.
 
 ## 🎯 Objetivos
