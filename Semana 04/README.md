@@ -110,10 +110,9 @@ TP04 - Lógica Combinacional/
 │   └── README.md
 │
 ├── plc-simulator/
-│   └── README.md
+│   └── evidencias-S3
 │
-└── evidencias/
-    └── README.md
+
 ```
 
 | Diretório | Conteúdo |
