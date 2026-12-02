@@ -1,163 +1,80 @@
-# Semana 05 - Grafcet e SFC
+# UC Sistemas Automatizados — Semana 05: Sistemas Sequenciais e GRAFCET/SFC
 
-Atividades da Semana 5 sobre modelagem de sistemas sequenciais com GRAFCET
-(IEC 60848) e sua relação com o SFC (IEC 61131-3). O objetivo é identificar
-etapas, ações, transições e receptividades de quatro processos sequenciais
-e registrar um percurso manual (simulação "na mão") de um deles.
+## 🎯 1. Objetivo e Artefatos Entregues
 
-## Objetivo
+Modelar, documentar e validar por percurso manual o comportamento sequencial cíclico de um semáforo veicular utilizando a notação **GRAFCET (IEC 60848)** no diagrams.net.
 
-- Reconhecer os elementos gráficos do GRAFCET (etapa, etapa inicial, ação,
-  transição, receptividade, divergência/convergência em seleção).
-- Modelar em diagrams.net o ciclo de um processo de mistura (identificação
-  dos elementos).
-- Modelar o semáforo com temporizações obrigatórias (8s / 10s / 3s).
-- Modelar, como atividades adicionais, uma porta automática com parada de
-  emergência e uma esteira separadora de peças com desvio exclusivo.
-- Fazer o percurso manual (passo a passo) do semáforo, preenchendo a tabela
-  de marcação ativa / entradas / transição / nova marcação.
+* **Arquivo-fonte editável (`.drawio`):** `./semaforo_grafcet.drawio`
+* **Evidência visual exportada (`.png`):** `./semaforo_grafcet.png`
+* **Tabela auditável de cenários (`.csv`):** `./cenarios_validacao.csv`
 
-## Onde encontrar cada coisa
+---
 
-| Arquivo | Conteúdo |
-| --- | --- |
-| `fluxos-sequenciais.drawio` | Diagrama único (5 páginas) com os 4 GRAFCETs e a tabela do percurso manual |
-| `testes/cenarios-de-teste.md` | Cenários de simulação (normais, de fronteira e de falha) para cada processo |
-| `evidencias/README.md` | Lista de prints a capturar no diagrams.net para comprovar a execução |
+## 📐 2. Convenções, Hipóteses e Critérios de Segurança
 
-O arquivo `.drawio` é texto puro (XML do diagrams.net) e pode ser aberto
-direto em [app.diagrams.net](https://app.diagrams.net) usando **Arquivo >
-Abrir de > Dispositivo**. Cada página representa uma atividade:
+1. **Etapa Inicial Inequívoca (`E0`):** Representada por quadrado duplo ($X_0 = 1$ na inicialização). O sistema inicia obrigatoriamente em `VERMELHO = 1`, assegurando que o tráfego permaneça retido até que o ciclo completo seja estabelecido.
+2. **Exclusividade das Ações:** Cada etapa energiza exatamente uma saída luminosa (`VERMELHO`, `VERDE` ou `AMARELO`), mantendo as demais em `0` enquanto a etapa estiver ativa.
+3. **Origem e Unidade das Temporizações:** Os temporizadores iniciam a contagem no exato instante em que a respectiva etapa é ativada, com unidade expressa em segundos ($\text{s}$).
+4. **Tempo Nominal de Ciclo ($T_c$):**
 
-1. **Processo de mistura** - identificação dos elementos do GRAFCET.
-2. **Semáforo** - exercício obrigatório, com temporizações fixas.
-3. **Porta automática** - atividade adicional, com tratamento de emergência.
-4. **Esteira separadora** - atividade adicional, com seleção exclusiva A/B.
-5. **Percurso manual** - tabela passo a passo do semáforo.
+$$
+T_c = t_{E0} + t_{E1} + t_{E2} = 8\text{ s} + 10\text{ s} + 3\text{ s} = 21\text{ s}
+$$
 
-## Convenção gráfica usada
+Capacidade teórica nominal:
 
-- **Etapa**: retângulo azul. A etapa inicial é verde, com borda mais
-  grossa, e o texto já indica "(inicial)".
-- **Etapa de falha/alternativa**: retângulo vermelho, representando um
-  estado de exceção (falha de processo, emergência, etc.).
-- **Ação associada à etapa**: retângulo amarelo ligado à etapa por uma
-  linha simples, sem seta (não é uma transição).
-- **Transição**: a receptividade (condição lógica) fica escrita como
-  rótulo da própria linha que liga duas etapas.
-  - Linhas que avançam no ciclo normal **não têm seta**.
-  - Linhas que **retornam** a uma etapa anterior (reinício de ciclo,
-    recuperação de falha, etc.) têm seta, conforme a notação usual do
-    GRAFCET para arcos de retorno.
-- **Temporização**: segue o padrão `Ns/Xk`, lido como "N segundos desde que
-  a etapa k está ativa". Ex.: `8s/X0` = 8 segundos com a etapa 0 ativa.
-- Os operadores lógicos usados são `∧` (E), `∨` (OU) e `¬` (negação); `·`
-  indica concatenação de ações na mesma etapa.
+$$
+\frac{3600\text{ s}}{21\text{ s}} \approx 171{,}4\text{ ciclos/hora}
+$$
 
-## Variáveis por atividade
+---
 
-### 1) Processo de mistura (identificação dos elementos)
+## 🔄 3. Especificação Estrutural do GRAFCET
 
-| Tipo | Tag | Significado |
-| --- | --- | --- |
-| Entrada | `CMD_LIGA` | Botão de partida do ciclo |
-| Entrada | `NV_MIN` | Sensor de nível mínimo (tanque vazio/drenado) |
-| Entrada | `NV_MAX` | Sensor de nível máximo (tanque cheio) |
-| Entrada | `REARME` | Botão de rearme após falha |
-| Saída | `LUZ_PRONTO` | Sinaliza sistema pronto para novo ciclo |
-| Saída | `VLV_ENTRADA` | Válvula de entrada de líquido |
-| Saída | `MOT_MISTURA` | Motor do agitador |
-| Saída | `VLV_SAIDA` | Válvula de dreno |
-| Saída | `SIRENE` | Alarme sonoro de falha |
+### 3.1. Tabela de Etapas e Ações
 
-Ciclo esperado: `AGUARDANDO -> ENCHENDO -> MISTURANDO -> DRENANDO ->
-AGUARDANDO`, com desvio para `FALHA` caso o enchimento não atinja o nível
-máximo dentro do tempo esperado.
+| Etapa | Tipo | Situação Operacional | Ação Associada (`= 1`) | Saídas Inativas (`= 0`) |
+| :---: | :--- | :--- | :---: | :--- |
+| **E0** | Inicial (borda dupla) | Sinal fechado (retenção) | `VERMELHO = 1` | `VERDE = 0`, `AMARELO = 0` |
+| **E1** | Normal | Sinal aberto (circulação) | `VERDE = 1` | `VERMELHO = 0`, `AMARELO = 0` |
+| **E2** | Normal | Atenção / transição para parada | `AMARELO = 1` | `VERMELHO = 0`, `VERDE = 0` |
 
-### 2) Semáforo (obrigatório)
+### 3.2. Tabela de Transições e Receptividades
 
-| Tipo | Tag | Significado |
-| --- | --- | --- |
-| Saída | `VERMELHO` | Lâmpada vermelha |
-| Saída | `VERDE` | Lâmpada verde |
-| Saída | `AMARELO` | Lâmpada amarela |
+| Transição | Evolução (De $\rightarrow$ Para) | Receptividade | Condição de Disparo |
+| :---: | :---: | :--- | :--- |
+| **T0** | `E0` $\rightarrow$ `E1` | $t(E0) \ge 8\text{ s}$ ($X_0$ ativa por $8\text{ s}$) | `E0` ativa e temporizador atingir $8{,}0\text{ s}$ |
+| **T1** | `E1` $\rightarrow$ `E2` | $t(E1) \ge 10\text{ s}$ ($X_1$ ativa por $10\text{ s}$) | `E1` ativa e temporizador atingir $10{,}0\text{ s}$ |
+| **T2** | `E2` $\rightarrow$ `E0` | $t(E2) \ge 3\text{ s}$ ($X_2$ ativa por $3\text{ s}$) | `E2` ativa e temporizador atingir $3{,}0\text{ s}$ (fecha o ciclo) |
 
-Ciclo fixo definido pelo enunciado: `VERMELHO` por 8 s, `VERDE` por 10 s,
-`AMARELO` por 3 s, retornando a `VERMELHO`.
+---
 
-### 3) Porta automática (adicional)
+## 🖼️ 4. Diagrama GRAFCET (Evidência Visual)
 
-| Tipo | Tag | Significado |
-| --- | --- | --- |
-| Entrada | `PRESENCA` | Sensor de presença na soleira |
-| Entrada | `FC_ABERTA` | Fim de curso - porta totalmente aberta |
-| Entrada | `FC_FECHADA` | Fim de curso - porta totalmente fechada |
-| Entrada | `EMERGENCIA` | Botão/sensor de emergência |
-| Entrada | `RESET` | Rearme após emergência |
-| Saída | `ABRIR_PORTA` | Motor no sentido de abertura |
-| Saída | `FECHAR_PORTA` | Motor no sentido de fechamento |
-| Saída | `LUZ_ALERTA` | Sinalização de emergência ativa |
+![Diagrama GRAFCET do Semáforo Veicular](./semaforo_grafcet.png)
 
-A emergência é dominante: de qualquer etapa do ciclo normal o sistema vai
-direto para `SEGURO`, desligando os motores e acendendo `LUZ_ALERTA`, só
-retornando ao ciclo (em `FECHANDO`) após `RESET`.
+---
 
-### 4) Esteira separadora (adicional)
+## 🧪 5. Percurso Manual e Tabela de Cenários de Teste
 
-| Tipo | Tag | Significado |
-| --- | --- | --- |
-| Entrada | `SENSOR_PECA` | Detecta chegada de uma peça |
-| Entrada | `LEITURA_A` | Leitor identifica peça tipo A |
-| Entrada | `LEITURA_B` | Leitor identifica peça tipo B |
-| Entrada | `FDC_IDA_A` / `FDC_VOLTA_A` | Fins de curso do desviador A (avanço/retorno) |
-| Entrada | `FDC_IDA_B` / `FDC_VOLTA_B` | Fins de curso do desviador B (avanço/retorno) |
-| Entrada | `REARME` | Rearme após falha de leitura |
-| Saída | `MOTOR_ESTEIRA` | Motor da esteira |
-| Saída | `SOL_A` / `SOL_B` | Solenoides dos desviadores A e B |
-| Saída | `SIRENE_FALHA` | Alarme de leitura inválida |
+Validação cobrindo inicialização segura, fronteiras temporais (imediatamente antes e no instante exato de disparo) e condição de falha (ver arquivo `./cenarios_validacao.csv`):
 
-A seleção entre os caminhos A e B é mutuamente exclusiva: se os dois
-sensores de leitura indicarem a peça ao mesmo tempo, ou se nenhum indicar
-dentro do tempo esperado, o sistema vai para `FALHA` em vez de acionar
-qualquer desviador.
+| ID | Cenário Testado | Etapa Atual | Tempo / Evento Aplicado | Transição | Próxima Etapa | VERMELHO | VERDE | AMARELO | Situação |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **CT01** | Inicialização segura | — | $t = 0{,}0\text{ s}$ (Power-on / Reset) | Inicial | `E0` | `1` | `0` | `0` | PASSA |
+| **CT02** | Fronteira antes de T0 | `E0` | $7{,}9\text{ s}$ ($< 8{,}0\text{ s}$) | Nenhuma | `E0` | `1` | `0` | `0` | PASSA |
+| **CT03** | Limite exato de T0 | `E0` | $8{,}0\text{ s}$ ($\ge 8{,}0\text{ s}$) | `T0` | `E1` | `0` | `1` | `0` | PASSA |
+| **CT04** | Fronteira antes de T1 | `E1` | $9{,}9\text{ s}$ ($< 10{,}0\text{ s}$) | Nenhuma | `E1` | `0` | `1` | `0` | PASSA |
+| **CT05** | Limite exato de T1 | `E1` | $10{,}0\text{ s}$ ($\ge 10{,}0\text{ s}$) | `T1` | `E2` | `0` | `0` | `1` | PASSA |
+| **CT06** | Fronteira antes de T2 | `E2` | $2{,}9\text{ s}$ ($< 3{,}0\text{ s}$) | Nenhuma | `E2` | `0` | `0` | `1` | PASSA |
+| **CT07** | Limite exato de T2 | `E2` | $3{,}0\text{ s}$ ($\ge 3{,}0\text{ s}$) | `T2` | `E0` | `1` | `0` | `0` | PASSA |
+| **CT08** | Falha de timer em E1 | `E1` | Timer travado em $t < 10{,}0\text{ s}$ | Nenhuma | `E1` | `0` | `1` | `0` | PASSA |
 
-### 5) Percurso manual
+---
 
-Usa as mesmas tags do semáforo (`E0`/`E1`/`E2` como apelido das etapas
-`VERMELHO`/`VERDE`/`AMARELO`) para simular manualmente, passo a passo, como
-a marcação ativa muda ao longo do tempo. Ver a última página do `.drawio`
-e a tabela espelhada em `testes/cenarios-de-teste.md`.
+## 📚 6. Referências
 
-## Hipóteses assumidas
-
-- Os tempos do processo de mistura (30 s de mistura, 90 s de tempo máximo
-  de enchimento) e da esteira (0,5 s de leitura, 2 s de tempo máximo sem
-  leitura, 0,3 s de confirmação) não vêm do enunciado - foram escolhidos
-  como valores plausíveis só para fins didáticos, já que o documento pede
-  apenas a identificação dos elementos nesses dois casos.
-- Os tempos do semáforo (8 s / 10 s / 3 s) e as tags da porta automática
-  (`PRESENCA`, `FC_ABERTA`, `FC_FECHADA`, `EMERGENCIA`, `RESET`) vêm
-  diretamente do enunciado da atividade e foram mantidos como pedido.
-- Considerou-se que `EMERGENCIA` e `LEITURA_A ∧ LEITURA_B` (leitura
-  ambígua) são condições que nunca ocorrem ao mesmo tempo que o rearme.
-
-## Como reproduzir
-
-1. Abra `fluxos-sequenciais.drawio` em [app.diagrams.net](https://app.diagrams.net).
-2. Navegue pelas 5 páginas (abas na parte inferior da tela).
-3. Para alterar algo, edite o texto das etapas/ações/transições diretamente
-   na caixa (duplo clique) - as cores seguem a convenção descrita acima.
-4. Para simular manualmente, siga os cenários de
-   `testes/cenarios-de-teste.md` marcando no papel (ou em uma cópia do
-   diagrama) qual etapa fica ativa a cada evento.
-
-## Limitações
-
-- O diagrama não é executável; trata-se de uma representação gráfica para
-  fins de estudo, não de uma simulação automática como nas atividades com
-  Wokwi (TP02/TP03).
-- Falhas simultâneas (ex.: `NV_MIN` e `NV_MAX` ativos ao mesmo tempo) não
-  foram tratadas - assume-se instrumentação coerente.
-- O SFC (IEC 61131-3) não foi implementado em nenhum software de CLP nesta
-  atividade; a relação GRAFCET/SFC é discutida apenas conceitualmente no
-  material de apoio da disciplina.
+* IEC. *IEC 60848:2013 — GRAFCET specification language for sequential function charts*.
+* IEC. *IEC 61131-3:2025 — Programmable controllers — Part 3: Programming languages*.
+* LAMB, F. *Industrial Automation: Hands-On*. McGraw-Hill, 2013.
+* PRUDENTE, F. *Automação Industrial — PLC: Programação e Aplicações*. Rio de Janeiro: LTC.
